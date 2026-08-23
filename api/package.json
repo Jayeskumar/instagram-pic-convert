@@ -1,0 +1,10 @@
+{
+  "name": "reel-pictures-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Resolver + CORS video proxy for the Reel to Pictures static client",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2" }
+}

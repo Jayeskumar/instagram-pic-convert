@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Reel → Pictures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/styles.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎞️</text></svg>" />
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <header class="site-head">
+    <div class="brand">
+      <span class="brand-mark">🎞️</span>
+      <div>
+        <h1>Reel <span class="arrow">→</span> Pictures</h1>
+        <p class="tagline">Paste a reel link, get every frame as a downloadable picture.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <form id="form" autocomplete="off">
+        <div class="url-row">
+          <div class="url-field">
+            <svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <input
+              id="url"
+              type="url"
+              inputmode="url"
+              placeholder="https://www.instagram.com/reel/..."
+              aria-label="Instagram reel link"
+              required />
+            <button type="button" id="paste" class="ghost-btn" title="Paste from clipboard">Paste</button>
+          </div>
+          <button type="submit" id="go" class="primary-btn">
+            <span class="btn-label">Get pictures</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="options">
+          <div class="opt">
+            <label for="mode">How to slice</label>
+            <select id="mode">
+              <option value="interval" selected>Every N seconds</option>
+              <option value="count">Fixed number of pictures</option>
+              <option value="scene">Only scene changes</option>
+            </select>
+          </div>
+
+          <div class="opt" data-for="interval">
+            <label for="interval">Picture every</label>
+            <select id="interval">
+              <option value="4">0.25 s — 4 per second</option>
+              <option value="2">0.5 s — 2 per second</option>
+              <option value="1" selected>1 second</option>
+              <option value="0.5">2 seconds</option>
+              <option value="0.2">5 seconds</option>
+            </select>
+          </div>
+
+          <div class="opt hidden" data-for="count">
+            <label for="count">How many</label>
+            <input id="count" type="number" min="1" max="600" value="24" />
+          </div>
+
+          <div class="opt hidden" data-for="scene">
+            <label for="sceneThreshold">Sensitivity</label>
+            <select id="sceneThreshold">
+              <option value="0.15">High — catches subtle cuts</option>
+              <option value="0.3" selected>Medium</option>
+              <option value="0.5">Low — only hard cuts</option>
+            </select>
+          </div>
+
+          <div class="opt">
+            <label for="format">File type</label>
+            <select id="format">
+              <option value="jpg" selected>JPG — smaller</option>
+              <option value="png">PNG — lossless</option>
+            </select>
+          </div>
+        </div>
+      </form>
+
+      <div id="status" class="status hidden" role="status" aria-live="polite">
+        <ul id="log" class="log"></ul>
+      </div>
+
+      <div id="error" class="error hidden" role="alert"></div>
+    </section>
+
+    <section id="results" class="results hidden">
+      <div class="results-head">
+        <div class="meta">
+          <h2 id="resultTitle">Pictures</h2>
+          <p id="resultMeta" class="muted"></p>
+        </div>
+        <div class="results-actions">
+          <button id="zipBtn" class="primary-btn small">Download all (ZIP)</button>
+        </div>
+      </div>
+      <div id="notice" class="notice hidden"></div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section class="empty" id="empty">
+      <div class="empty-card">
+        <span class="empty-mark">📥</span>
+        <h3>Nothing loaded yet</h3>
+        <p>Share a reel from Instagram (<em>Share → Copy link</em>) and paste it above. Share links work too — they get expanded automatically.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p id="toolStatus" class="muted"></p>
+    <p class="muted small">Frames are extracted on your own machine and cleared after an hour. Only grab reels you have the right to use.</p>
+  </footer>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Picture viewer">
+    <button class="lb-close" id="lbClose" aria-label="Close">&times;</button>
+    <button class="lb-nav prev" id="lbPrev" aria-label="Previous picture">&#8249;</button>
+    <figure class="lb-figure">
+      <img id="lbImg" alt="" />
+      <figcaption class="lb-caption">
+        <span id="lbInfo"></span>
+        <a id="lbDownload" class="primary-btn small" download>Download this picture</a>
+      </figcaption>
+    </figure>
+    <button class="lb-nav next" id="lbNext" aria-label="Next picture">&#8250;</button>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

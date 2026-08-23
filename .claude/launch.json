@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "reel-pictures",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["api/server.js"],
+      "port": 8080
+    },
+    {
+      "name": "reel-pictures-local-ffmpeg",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start"],
+      "port": 3000
+    }
+  ]
+}

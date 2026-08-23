@@ -1,0 +1,17 @@
+{
+  "name": "instagram-pic-convert",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn an Instagram Reel into downloadable picture-by-picture frames",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "express": "^4.21.2",
+    "jszip": "^3.10.1"
+  }
+}
