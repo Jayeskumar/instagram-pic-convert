@@ -1,0 +1,20 @@
+# Render Blueprint — https://render.com/docs/infrastructure-as-code
+#
+# In Render: New → Blueprint → pick this repo. It reads this file and creates
+# the service. Render injects PORT itself; api/server.js already honours it.
+services:
+  - type: web
+    name: reel-pictures-api
+    runtime: docker
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # Requests per IP per 10 minutes.
+      - key: RATE_LIMIT
+        value: "20"
+      # Simultaneous video streams. The free plan has 512 MB RAM, so keep
+      # this small — each stream is a few MB in flight.
+      - key: MAX_CONCURRENT
+        value: "2"

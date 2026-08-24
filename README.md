@@ -51,7 +51,19 @@ Push the repo, then in **Settings → Pages** choose:
 That's it — no build step, no Actions workflow. The page works immediately in
 file-drop mode.
 
-### 2. Resolver API → any Docker host
+### 2. Resolver API → Render (or any Docker host)
+
+**Render, via the blueprint:** New → Blueprint → pick this repo. It reads
+`render.yaml` and builds the service. Render injects `PORT`; the server
+honours it. Health check is `/api/health`.
+
+One thing to expect on Render's **free** plan: the service **sleeps after 15
+minutes** of no traffic, so the first request after an idle spell cold-starts.
+Add the ~10s yt-dlp needs and the first paste can take up to a minute — the
+page shows "Asking the resolver for the video…" the whole time, so it looks
+slow rather than broken. Paid plans don't sleep.
+
+### Any Docker host
 
 Build from the **repo root** (the image needs `src/` as well as `api/`):
 
