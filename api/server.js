@@ -106,7 +106,16 @@ app.get('/api/video', async (req, res) => {
     if (!upstream.ok || !upstream.body) {
       return res.status(502).json({ error: `Instagram's CDN refused the video (HTTP ${upstream.status}).` });
     }
-    res.set('Content-Type', upstream.headers.get('content-type') || 'video/mp4');
+    // A login wall or rate-limit page can arrive as a 200. Don't hand HTML to
+    // a <video> element; it only surfaces as an opaque "error 4".
+    const type = upstream.headers.get('content-type') || '';
+    if (/^(text\/|application\/json)/i.test(type)) {
+      upstream.body.cancel().catch(() => {});
+      return res.status(502).json({
+        error: 'Instagram sent a web page instead of the video (likely a login wall or rate limit). Try again later.',
+      });
+    }
+    res.set('Content-Type', type || 'video/mp4');
     const len = upstream.headers.get('content-length');
     if (len) res.set('Content-Length', len);
     res.set('Cache-Control', 'public, max-age=600');

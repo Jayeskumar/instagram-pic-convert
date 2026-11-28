@@ -126,7 +126,37 @@ const seek = (video, t) =>
     video.currentTime = Math.min(Math.max(t, 0), Math.max(video.duration - 0.001, 0));
   });
 
-function loadVideo(src) {
+/**
+ * Error 4 (MEDIA_ERR_SRC_NOT_SUPPORTED) only says "can't play this". Look at
+ * the bytes to say *why*: not a video at all, or a codec this browser lacks.
+ */
+async function explainUndecodable(blob) {
+  const head = new Uint8Array(await blob.slice(0, 64).arrayBuffer());
+  const text = new TextDecoder().decode(head).trimStart();
+  if (text.startsWith('<') || text.startsWith('{')) {
+    return 'The resolver got a web page instead of a video. Instagram most likely asked for a login or rate-limited the server. Try again later, or download the reel and drop the file in.';
+  }
+  const isMp4 = new TextDecoder().decode(head.slice(4, 8)) === 'ftyp';
+  const isWebm = head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3;
+  if (!isMp4 && !isWebm) return 'That file is not a video format this browser recognises.';
+
+  // Codec tags live in the moov box, which can sit at either end of the file.
+  const scan = async (b) => new TextDecoder('latin1').decode(new Uint8Array(await b.arrayBuffer()));
+  const span = 4 * 1024 * 1024;
+  const bytes = blob.size <= span * 2
+    ? await scan(blob)
+    : (await scan(blob.slice(0, span))) + (await scan(blob.slice(-span)));
+  if (/hvc1|hev1/.test(bytes)) {
+    return 'This video is encoded in HEVC (H.265), which this browser cannot decode. Open the page in Safari or Edge, or convert the video to H.264 first.';
+  }
+  if (/av01/.test(bytes)) {
+    return 'This video is encoded in AV1, which this browser cannot decode. Update the browser, or convert the video to H.264 first.';
+  }
+  return 'The browser could not decode that video (error 4: unsupported codec or a damaged file).';
+}
+
+/** `blob` is optional; with it, an error 4 gets a specific explanation. */
+function loadVideo(src, blob) {
   return new Promise((resolve, reject) => {
     const v = document.createElement('video');
     v.muted = true;
@@ -134,9 +164,12 @@ function loadVideo(src) {
     v.preload = 'auto';
     const timer = setTimeout(() => reject(new Error('The video took too long to load.')), 40000);
     v.addEventListener('loadedmetadata', () => { clearTimeout(timer); resolve(v); }, { once: true });
-    v.addEventListener('error', () => {
+    v.addEventListener('error', async () => {
       clearTimeout(timer);
-      reject(new Error(`The browser could not decode that video (error ${v.error?.code ?? '?'}).`));
+      const code = v.error?.code;
+      let msg = `The browser could not decode that video (error ${code ?? '?'}).`;
+      if (code === 4 && blob) msg = await explainUndecodable(blob).catch(() => msg);
+      reject(new Error(msg));
     }, { once: true });
     v.src = src;
   });
@@ -301,7 +334,7 @@ $('form').addEventListener('submit', async (e) => {
     objectUrl = URL.createObjectURL(blob);
 
     pushLog(`Video ready (${fmtBytes(blob.size)}). Reading it…`);
-    const video = await loadVideo(objectUrl);
+    const video = await loadVideo(objectUrl, blob);
 
     const out = await extract(video, readOptions());
     const code = link.match(/\/(?:reels?|p|tv)\/([A-Za-z0-9_-]+)/)?.[1] || 'reel';
@@ -323,7 +356,7 @@ async function runFile(file) {
   const objectUrl = URL.createObjectURL(file);
   try {
     pushLog(`Reading ${file.name} (${fmtBytes(file.size)})…`);
-    const video = await loadVideo(objectUrl);
+    const video = await loadVideo(objectUrl, file);
     const out = await extract(video, readOptions());
     render(out, file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'video', readOptions().format);
     endRun(true);
