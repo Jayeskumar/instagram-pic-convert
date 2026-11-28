@@ -239,7 +239,8 @@ export async function resolveVideoUrl(rawUrl, onLog) {
       '--no-playlist', '--no-warnings', '--no-progress',
       '--user-agent', UA,
       '--retries', '3', '--socket-timeout', '20',
-      '-f', 'b',
+      // Prefer H.264: every browser decodes it, while HEVC/AV1 fail as error 4.
+      '-f', 'b[vcodec^=avc1]/b[vcodec^=h264]/b',
       '--print', FIELDS,
       url,
     ],
